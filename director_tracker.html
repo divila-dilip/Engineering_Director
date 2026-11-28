@@ -111,7 +111,7 @@ async function flush(){
     if(store.mode==='api'){
       var ar=await fetch('/api/goal',{method:'PUT',headers:{'Content-Type':'application/json','x-tracker-key':store.key},body:text});
       if(ar.status===401){store.needKey=true;store.key='';try{localStorage.removeItem(KEYSTORE)}catch(e){}throw new Error('the access key was rejected')}
-      if(!ar.ok)throw new Error('server answered '+ar.status);
+      if(!ar.ok){var ej=null;try{ej=await ar.json()}catch(e){}throw new Error((ej&&ej.error)||('server answered '+ar.status))}
     }else if(store.mode==='server'){
       var r=await fetch(FILE,{method:'PUT',headers:{'Content-Type':'application/json'},body:text});
       if(!r.ok)throw new Error('server answered '+r.status);
@@ -127,6 +127,7 @@ async function flush(){
 }
 function statusHTML(){
   var when=store.pending?'saving...':(store.lastSaved?'saved '+hhmm(store.lastSaved):'connected');
+  var hint=store.hint?'<div class="mute" style="flex-basis:100%">Server saving is off: '+esc(store.hint)+'</div>':'';
   var bad=store.mode==='browser'&&store.err?'<b class="bad">&#9888; '+esc(store.err.charAt(0).toUpperCase()+store.err.slice(1))+'</b> ':'';
   if(store.mode==='api'&&store.needKey)return (store.err?'<b class="bad">&#9888; '+esc(store.err.charAt(0).toUpperCase()+store.err.slice(1))+'.</b> ':'')+'<b class="warn">&#9675; Enter your access key to load and save '+FILE+' on the server.</b> <button data-act="setkey">Enter key</button>';
   if(store.mode==='api'&&!store.err)return '<b class="ok">&#9679; Auto-saving to '+FILE+' on the server</b> <span class="mute">'+when+'</span>';
@@ -134,8 +135,8 @@ function statusHTML(){
   if(store.mode==='server')return '<b class="ok">&#9679; Auto-saving to '+FILE+'</b> <span class="mute">'+when+' &middot; through serve.py, same folder as this page</span>';
   if(store.mode==='file'&&store.needPerm)return '<b class="warn">&#9675; '+FILE+' is linked but the browser needs your OK for this session.</b> <button data-act="freconnect">Allow saving</button>';
   if(store.mode==='file')return '<b class="ok">&#9679; Auto-saving to '+FILE+'</b> <span class="mute">'+when+'</span> <button data-act="fopen">Switch file</button>';
-  if(window.showOpenFilePicker)return bad+'<b class="warn">&#9675; Saving in this browser only.</b> <button data-act="fcreate">Create '+FILE+'</button> <button data-act="fopen">Open existing '+FILE+'</button> <span class="mute">Choose the file in the same folder as this page, once.</span>';
-  return '<b class="warn">&#9675; Saving in this browser only.</b> <span class="mute">This browser cannot write files from a page. Use Chrome or Edge, or run serve.py next to this page.</span>';
+  if(window.showOpenFilePicker)return bad+'<b class="warn">&#9675; Saving in this browser only.</b> <button data-act="fcreate">Create '+FILE+'</button> <button data-act="fopen">Open existing '+FILE+'</button> <span class="mute">Choose the file in the same folder as this page, once.</span>'+hint;
+  return bad+'<b class="warn">&#9675; Saving in this browser only.</b> <span class="mute">This browser cannot write files from a page. Use Chrome or Edge, or run serve.py next to this page.</span>'+hint;
 }
 function updateStatus(){var el=document.getElementById('status');if(el)el.innerHTML=statusHTML()}
 
@@ -154,9 +155,11 @@ async function adoptHandle(h){
   else{store.pending=true;render();flush()}
 }
 async function initStorage(){
+  var note='';
   if(location.protocol==='http:'||location.protocol==='https:'){
     try{
       var ar=await fetch('/api/goal',{cache:'no-store',headers:{'x-tracker-key':store.key}});
+      if(!ar.headers.get('X-Goal-Api'))note='/api/goal answered '+ar.status+' but not from the tracker function, so api/goal.js is not deployed there. It must sit in a folder named api at the project root, and the project must be redeployed after adding it.';
       if(ar.headers.get('X-Goal-Api')){
         store.mode='api';store.err='';
         if(ar.status===401){
@@ -166,9 +169,10 @@ async function initStorage(){
         store.needKey=false;
         if(ar.ok){var ao=null;try{ao=await ar.json()}catch(e){}if(isTracker(ao)){S=norm(ao);lsSave();store.lastSaved=new Date();render();return}}
         if(ar.status===404){store.pending=true;render();flush();return}
-        store.mode='browser';store.err='the server could not load '+FILE+' (status '+ar.status+'). Reload to try again; nothing was overwritten.';render();return;
+        var ej=null;try{ej=await ar.json()}catch(e){}
+        store.mode='browser';store.err='the server could not load '+FILE+' ('+((ej&&ej.error)||('status '+ar.status))+'). Fix that and reload; nothing was overwritten.';render();return;
       }
-    }catch(e){}
+    }catch(e){note='could not reach /api/goal ('+((e&&e.message)||e)+').'}
     try{
       var r=await fetch(FILE,{cache:'no-store'});
       if(r.headers.get('X-Goal-Server')){
@@ -176,7 +180,9 @@ async function initStorage(){
         if(r.ok){var o=await r.json();if(isTracker(o)){S=norm(o);lsSave();store.lastSaved=new Date();render();return}}
         store.pending=true;render();flush();return;
       }
+      if(r.ok)note+=' The goal.json on the server is a plain static file: it can be read but never written.';
     }catch(e){}
+    store.hint=note;
   }
   if(window.showOpenFilePicker){
     try{
