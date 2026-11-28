@@ -92,21 +92,27 @@ function lsSave(){try{localStorage.setItem(KEY,JSON.stringify(S));storageOK=true
 
 /* ---- goal.json storage: 'server' (serve.py), 'file' (Chrome/Edge file handle) or 'browser' ---- */
 var FILE='goal.json';
-var store={mode:'browser',handle:null,needPerm:false,saving:false,again:false,timer:null,pending:false,lastSaved:null,err:''};
+var KEYSTORE='directorTracker.key';
+var store={mode:'browser',handle:null,needPerm:false,needKey:false,key:'',saving:false,again:false,timer:null,pending:false,lastSaved:null,err:''};
+try{store.key=localStorage.getItem(KEYSTORE)||''}catch(e){}
 function isTracker(o){return !!(o&&typeof o==='object'&&o.days&&typeof o.days==='object')}
 function hhmm(d){return pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds())}
 function save(){lsSave();scheduleSave()}
 function scheduleSave(){
-  if(store.mode==='browser'||store.needPerm)return;
-  clearTimeout(store.timer);store.pending=true;store.timer=setTimeout(flush,250);updateStatus();
+  if(store.mode==='browser'||store.needPerm||store.needKey)return;
+  clearTimeout(store.timer);store.pending=true;store.timer=setTimeout(flush,store.mode==='api'?800:250);updateStatus();
 }
 async function flush(){
-  if(store.mode==='browser'||store.needPerm)return;
+  if(store.mode==='browser'||store.needPerm||store.needKey)return;
   if(store.saving){store.again=true;return}
   store.saving=true;
   try{
     var text=JSON.stringify(S,null,2);
-    if(store.mode==='server'){
+    if(store.mode==='api'){
+      var ar=await fetch('/api/goal',{method:'PUT',headers:{'Content-Type':'application/json','x-tracker-key':store.key},body:text});
+      if(ar.status===401){store.needKey=true;store.key='';try{localStorage.removeItem(KEYSTORE)}catch(e){}throw new Error('the access key was rejected')}
+      if(!ar.ok)throw new Error('server answered '+ar.status);
+    }else if(store.mode==='server'){
       var r=await fetch(FILE,{method:'PUT',headers:{'Content-Type':'application/json'},body:text});
       if(!r.ok)throw new Error('server answered '+r.status);
     }else{
@@ -122,6 +128,8 @@ async function flush(){
 function statusHTML(){
   var when=store.pending?'saving...':(store.lastSaved?'saved '+hhmm(store.lastSaved):'connected');
   var bad=store.mode==='browser'&&store.err?'<b class="bad">&#9888; '+esc(store.err.charAt(0).toUpperCase()+store.err.slice(1))+'</b> ':'';
+  if(store.mode==='api'&&store.needKey)return (store.err?'<b class="bad">&#9888; '+esc(store.err.charAt(0).toUpperCase()+store.err.slice(1))+'.</b> ':'')+'<b class="warn">&#9675; Enter your access key to load and save '+FILE+' on the server.</b> <button data-act="setkey">Enter key</button>';
+  if(store.mode==='api'&&!store.err)return '<b class="ok">&#9679; Auto-saving to '+FILE+' on the server</b> <span class="mute">'+when+'</span>';
   if(store.err&&store.mode!=='browser')return '<b class="bad">&#9888; Could not save to '+FILE+':</b> <span>'+esc(store.err)+'</span> <button data-act="retry">Retry</button>';
   if(store.mode==='server')return '<b class="ok">&#9679; Auto-saving to '+FILE+'</b> <span class="mute">'+when+' &middot; through serve.py, same folder as this page</span>';
   if(store.mode==='file'&&store.needPerm)return '<b class="warn">&#9675; '+FILE+' is linked but the browser needs your OK for this session.</b> <button data-act="freconnect">Allow saving</button>';
@@ -147,6 +155,20 @@ async function adoptHandle(h){
 }
 async function initStorage(){
   if(location.protocol==='http:'||location.protocol==='https:'){
+    try{
+      var ar=await fetch('/api/goal',{cache:'no-store',headers:{'x-tracker-key':store.key}});
+      if(ar.headers.get('X-Goal-Api')){
+        store.mode='api';store.err='';
+        if(ar.status===401){
+          if(store.key){store.err='that access key was not accepted';store.key='';try{localStorage.removeItem(KEYSTORE)}catch(e){}}
+          store.needKey=true;render();return;
+        }
+        store.needKey=false;
+        if(ar.ok){var ao=null;try{ao=await ar.json()}catch(e){}if(isTracker(ao)){S=norm(ao);lsSave();store.lastSaved=new Date();render();return}}
+        if(ar.status===404){store.pending=true;render();flush();return}
+        store.mode='browser';store.err='the server could not load '+FILE+' (status '+ar.status+'). Reload to try again; nothing was overwritten.';render();return;
+      }
+    }catch(e){}
     try{
       var r=await fetch(FILE,{cache:'no-store'});
       if(r.headers.get('X-Goal-Server')){
@@ -344,6 +366,9 @@ app.addEventListener('click',function(ev){
     if(g!==null&&g.trim()){S.goal=g.trim();save();render()}
   }else if(act==='export'){
     download('director-tracker-'+fmt(today())+'.json',JSON.stringify(S,null,2));
+  }else if(act==='setkey'){
+    var k=window.prompt('Access key for your tracker (the TRACKER_KEY you set on the server)');
+    if(k&&k.trim()){store.key=k.trim();try{localStorage.setItem(KEYSTORE,store.key)}catch(e){}store.needKey=false;store.err='';initStorage()}
   }else if(act==='fcreate'){linkFile(true)
   }else if(act==='fopen'){linkFile(false)
   }else if(act==='freconnect'){reconnect()
