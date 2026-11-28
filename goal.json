@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "start": "2026-11-09",
+  "end": "2027-11-09",
+  "goal": "Director, Engineering (Digital Platform / Product Engineering) at a product-led company: lead an org of 50+ through managers, own budget and roadmap, partner with finance and product leadership.",
+  "blocks": [
+    {
+      "name": "Prepare",
+      "from": "2026-11-09",
+      "to": "2027-02-28",
+      "c": 1,
+      "a": 1,
+      "r": 1
+    },
+    {
+      "name": "Network",
+      "from": "2027-03-01",
+      "to": "2027-05-31",
+      "c": 2,
+      "a": 1,
+      "r": 1
+    },
+    {
+      "name": "Interview",
+      "from": "2027-06-01",
+      "to": "2027-08-31",
+      "c": 2,
+      "a": 1,
+      "r": 1
+    },
+    {
+      "name": "Close",
+      "from": "2027-09-01",
+      "to": "2027-11-09",
+      "c": 1,
+      "a": 1,
+      "r": 1
+    }
+  ],
+  "days": {
+    "2026-11-28": {
+      "s": "",
+      "note": "went well as planned"
+    }
+  },
+  "weeks": {},
+  "pipeline": {
+    "live": 0,
+    "offers": 0
+  }
+}
