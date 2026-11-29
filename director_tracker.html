@@ -3,34 +3,47 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>Director Search Tracker</title>
+<script>
+/* apply a saved theme choice before anything paints */
+try{var __t=localStorage.getItem('directorTracker.theme');if(__t==='light'||__t==='dark')document.documentElement.setAttribute('data-theme',__t)}catch(e){}
+</script>
 <style>
-:root{--bg:#f5f4ef;--card:#fff;--ink:#17191e;--mute:#5d6470;--line:#dedcd3;--g:#17773f;--gbg:#e3f2ea;--r:#b0231b;--rbg:#fbe5e3;--a:#946600;--abg:#fbf0d4;--acc:#1f3a5f}
-@media (prefers-color-scheme:dark){:root{--bg:#121418;--card:#1b1e24;--ink:#ecebe6;--mute:#9aa1ad;--line:#2e333b;--g:#5cc98b;--gbg:#15301f;--r:#f2877f;--rbg:#3a1c1a;--a:#e6b450;--abg:#35290f;--acc:#93b7ea}}
+:root{color-scheme:light;--bg:#f5f4ef;--card:#fff;--ink:#17191e;--mute:#5d6470;--line:#dedcd3;--g:#17773f;--gbg:#e3f2ea;--r:#b0231b;--rbg:#fbe5e3;--a:#946600;--abg:#fbf0d4;--acc:#1f3a5f}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#121418;--card:#1b1e24;--ink:#ecebe6;--mute:#9aa1ad;--line:#2e333b;--g:#5cc98b;--gbg:#15301f;--r:#f2877f;--rbg:#3a1c1a;--a:#e6b450;--abg:#35290f;--acc:#93b7ea}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#121418;--card:#1b1e24;--ink:#ecebe6;--mute:#9aa1ad;--line:#2e333b;--g:#5cc98b;--gbg:#15301f;--r:#f2877f;--rbg:#3a1c1a;--a:#e6b450;--abg:#35290f;--acc:#93b7ea}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 .wrap{max-width:1040px;margin:0 auto;padding:20px 16px 60px}
 h1{font-size:22px;margin:0 0 4px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
 .goal{color:var(--mute);margin:0 0 16px;font-size:14px}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .stat b{display:block;font-size:24px;line-height:1.2}
 .stat span{color:var(--mute);font-size:12px}
+.stat.hero{border-color:var(--acc)}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 @media(max-width:760px){.grid{grid-template-columns:1fr}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
 .card h2{font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:var(--mute);margin:0 0 10px}
 .full{grid-column:1/-1}
-button,input{font:inherit;color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
 button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 12px;cursor:pointer}
 button:hover{border-color:var(--mute)}
-button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .seg{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
 .seg button{flex:1;min-width:110px;padding:10px;font-weight:600}
 .seg button[aria-pressed=true].g{background:var(--gbg);border-color:var(--g);color:var(--g)}
 .seg button[aria-pressed=true].r{background:var(--rbg);border-color:var(--r);color:var(--r)}
 .seg button[aria-pressed=true].f{background:var(--abg);border-color:var(--a);color:var(--a)}
-input[type=text],input[type=date],input[type=number]{border:1px solid var(--line);background:transparent;border-radius:8px;padding:7px 10px;width:100%}
+input[type=text],input[type=date],input[type=number],textarea,select{border:1px solid var(--line);background:transparent;border-radius:8px;padding:7px 10px;width:100%}
+select{background:var(--card)}
+textarea{resize:vertical;min-height:42px;line-height:1.4}
+.noteRow{display:flex;gap:6px;align-items:flex-start;margin-bottom:6px}
+.noteRow button{padding:6px 10px;font-weight:700}
 .row{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line)}
 .row:last-of-type{border-bottom:0}
 .cnt{display:flex;align-items:center;gap:8px}
@@ -44,6 +57,8 @@ input[type=text],input[type=date],input[type=number]{border:1px solid var(--line
 .dot.r{background:var(--rbg);color:var(--r);border-color:var(--r)}
 .dot.f{background:var(--abg);color:var(--a);border-color:var(--a)}
 .verdict{border-left:4px solid var(--acc);padding:8px 12px;margin-top:10px;background:rgba(127,127,127,.08);border-radius:0 8px 8px 0}
+.how{margin:10px 0 0;padding-left:18px}
+.how li{margin:6px 0}
 table{border-collapse:collapse;width:100%;font-size:13px}
 td,th{padding:5px 6px;text-align:left;border-bottom:1px solid var(--line)}
 td input{width:64px}
@@ -56,23 +71,59 @@ svg{width:100%;height:auto;display:block}
 .big{font-size:28px;font-weight:700}
 .status{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);margin-bottom:14px;font-size:13px}
 .ok{color:var(--g)}.warn{color:var(--a)}.bad{color:var(--r)}
+.lform{display:grid;grid-template-columns:1.2fr 1.6fr 160px auto auto;gap:8px;align-items:center}
+@media(max-width:760px){.lform{grid-template-columns:1fr}}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.chips button{border-radius:999px;padding:4px 12px;font-size:13px}
+.chips button[aria-pressed=true]{background:var(--acc);color:var(--card);border-color:var(--acc)}
+.litem{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.litem:last-child{border-bottom:0}
+.litem a{color:var(--acc);font-weight:600;text-decoration:none;word-break:break-word}
+.litem a:hover{text-decoration:underline}
+.badge{font-size:11px;padding:2px 8px;border:1px solid var(--line);border-radius:999px;color:var(--mute);white-space:nowrap}
+.lact{margin-left:auto;display:flex;gap:6px}
+.lact button{padding:3px 10px;font-size:13px}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);padding:0;width:min(1120px,96vw);max-height:92vh}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+.dhead{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--card);z-index:1}
+.dhead h2{margin:0;font-size:16px}
+#yearBody{padding:12px 16px 16px}
+.yscroll{overflow-x:auto;padding-bottom:6px}
+.ygrid{display:grid;grid-template-columns:104px repeat(31,minmax(24px,1fr));gap:3px;min-width:880px}
+.yl{font-size:12px;font-weight:600;align-self:center;line-height:1.15}
+.yl small{display:block;font-weight:400;color:var(--mute);font-size:10px}
+.yh{font-size:10px;color:var(--mute);text-align:center}
+.yc{height:26px;padding:0;font-size:10px;border-radius:5px;border:1px solid var(--line);color:var(--mute);background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.yc.g{background:var(--gbg);border-color:var(--g);color:var(--g)}
+.yc.r{background:var(--rbg);border-color:var(--r);color:var(--r)}
+.yc.f{background:var(--abg);border-color:var(--a);color:var(--a)}
+.yc.fut{opacity:.7}
+.yc.ms{border-width:2px;font-weight:700}
+.yc.today{outline:2px solid var(--acc);outline-offset:1px;opacity:1}
+.yc.empty{visibility:hidden;cursor:default}
 </style>
 </head>
 <body>
 <div class="wrap" id="app"><noscript>This page needs JavaScript.</noscript></div>
+<dialog id="yearDlg" aria-labelledby="yearTitle">
+  <div class="dhead"><h2 id="yearTitle">Year view</h2><button data-close aria-label="Close year view">&times; Close</button></div>
+  <div id="yearBody"></div>
+</dialog>
 <script>
 (function(){
 'use strict';
-var KEY='directorTracker.v1', START='2026-11-09', END='2027-11-09';
+var KEY='directorTracker.v1', START='2026-11-09', END='2027-11-09', THEMEKEY='directorTracker.theme';
 var DEF={version:1,start:START,end:END,
  goal:'Director, Engineering (Digital Platform / Product Engineering) at a product-led company: lead an org of 50+ through managers, own budget and roadmap, partner with finance and product leadership.',
  blocks:[
-  {name:'Prepare',from:'2026-11-09',to:'2027-02-28',c:1,a:1,r:1},
-  {name:'Network',from:'2027-03-01',to:'2027-05-31',c:2,a:1,r:1},
-  {name:'Interview',from:'2027-06-01',to:'2027-08-31',c:2,a:1,r:1},
-  {name:'Close',from:'2027-09-01',to:'2027-11-09',c:1,a:1,r:1}],
- days:{},weeks:{},pipeline:{live:0,offers:0}};
+  {name:'Prepare',from:'2026-11-09',to:'2027-02-28',c:1,a:1,r:1,p:0},
+  {name:'Network',from:'2027-03-01',to:'2027-05-31',c:2,a:1,r:1,p:20},
+  {name:'Interview',from:'2027-06-01',to:'2027-08-31',c:2,a:1,r:1,p:40},
+  {name:'Close',from:'2027-09-01',to:'2027-11-09',c:1,a:1,r:1,p:50}],
+ days:{},weeks:{},pipeline:{live:0,offers:0},links:[]};
 var MILES=[300,200,100,50,30,0];
+var CATS=['Leadership','Technical paper','Video','Article','Other'];
+var STLAB={g:'Done',r:'Missed',f:'Free day'};
 
 function pad(n){return String(n).padStart(2,'0')}
 function fmt(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
@@ -85,10 +136,36 @@ function short(d){return d.toLocaleDateString('en-GB',{day:'numeric',month:'shor
 function today(){var n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 
-function norm(o){var d=JSON.parse(JSON.stringify(DEF));if(o&&typeof o==='object'){Object.keys(d).forEach(function(k){if(o[k]!==undefined)d[k]=o[k]})}return d}
+function norm(o){
+  var d=JSON.parse(JSON.stringify(DEF));
+  if(o&&typeof o==='object'){Object.keys(d).forEach(function(k){if(o[k]!==undefined)d[k]=o[k]})}
+  var defp=[0,20,40,50];
+  if(!Array.isArray(d.blocks)||!d.blocks.length)d.blocks=JSON.parse(JSON.stringify(DEF.blocks));
+  d.blocks.forEach(function(b,i){if(b.p===undefined)b.p=defp[i]||0});
+  if(!Array.isArray(d.links))d.links=[];
+  if(!d.days||typeof d.days!=='object')d.days={};
+  if(!d.weeks||typeof d.weeks!=='object')d.weeks={};
+  if(!d.pipeline||typeof d.pipeline!=='object')d.pipeline={live:0,offers:0};
+  /* older files kept one note per day in "note"; it now lives in a "notes" list */
+  Object.keys(d.days).forEach(function(k){
+    var e=d.days[k];
+    if(e&&typeof e==='object'){
+      if(e.note!==undefined){if(!Array.isArray(e.notes)||!e.notes.length)e.notes=e.note?[String(e.note)]:[];delete e.note}
+      if(e.notes!==undefined&&!Array.isArray(e.notes))e.notes=[String(e.notes)];
+    }
+  });
+  return d;
+}
+/* what gets written to goal.json: empty note boxes are left out */
+function ser(space){
+  return JSON.stringify(S,function(k,v){
+    if(k==='notes'&&Array.isArray(v))return v.filter(function(x){return x&&String(x).trim()});
+    return v;
+  },space);
+}
 var storageOK=true;
 function load(){try{var t=localStorage.getItem(KEY);if(t)return norm(JSON.parse(t))}catch(e){storageOK=false}return norm({})}
-function lsSave(){try{localStorage.setItem(KEY,JSON.stringify(S));storageOK=true}catch(e){storageOK=false}}
+function lsSave(){try{localStorage.setItem(KEY,ser());storageOK=true}catch(e){storageOK=false}}
 
 /* ---- goal.json storage: 'server' (serve.py), 'file' (Chrome/Edge file handle) or 'browser' ---- */
 var FILE='goal.json';
@@ -107,7 +184,7 @@ async function flush(){
   if(store.saving){store.again=true;return}
   store.saving=true;
   try{
-    var text=JSON.stringify(S,null,2);
+    var text=ser(2);
     if(store.mode==='api'){
       var ar=await fetch('/api/goal',{method:'PUT',headers:{'Content-Type':'application/json','x-tracker-key':store.key},body:text});
       if(ar.status===401){store.needKey=true;store.key='';try{localStorage.removeItem(KEYSTORE)}catch(e){}throw new Error('the access key was rejected')}
@@ -214,11 +291,13 @@ async function reconnect(){
   }catch(e){store.err=String((e&&e.message)||e);updateStatus()}
 }
 
+
 var S=load();
 var T=today(), first=parse(START), end=parse(END);
 var sel=fmt(T<first?first:(T>end?end:T));
 var wk=fmt(mondayOf(T<first?first:(T>end?end:T)));
 var firstMon=mondayOf(first);
+var linkFilter='All', ldraft={topic:'',url:'',cat:'Leadership'}, editId=null, lerr='';
 
 function blockFor(d){
   var k=fmt(d),b=S.blocks;
@@ -257,18 +336,44 @@ function streak(){
   for(var i=0;i<400;i++){var x=S.days[fmt(d)];if(!x||!x.s||x.s==='r')break;if(x.s==='g')n++;d=addDays(d,-1)}
   return n;
 }
+function rating(v){return v>=70?'Strong':v>=50?'Steady':'Needs a push'}
+function pipeScore(){var live=+S.pipeline.live||0,off=+S.pipeline.offers||0;return off>=1?100:live>=2?80:live>=1?60:0}
+function overall(){
+  var fu=firstUsed();if(!fu)return null;
+  var s=0,n=0,partial=false;
+  weekKeys().forEach(function(k){if(k>=fu&&isComplete(k)){s+=weekStats(k).score;n++}});
+  if(!n){var ck=fmt(mondayOf(today()));if(ck>=fu){s=weekStats(ck).score;n=1;partial=true}}
+  if(!n)return null;
+  var effort=Math.round(s/n),b=blockFor(today()),pw=Math.min(100,Math.max(0,+b.p||0))/100,ps=pipeScore();
+  var total=Math.round((1-pw)*effort+pw*ps);
+  return {total:total,effort:effort,weeks:n,partial:partial,pw:pw,pipe:ps,block:b.name,rating:rating(total)};
+}
+function effTheme(){
+  var a=document.documentElement.getAttribute('data-theme');if(a)return a;
+  return (window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';
+}
+function cleanUrl(u){
+  u=(u||'').trim();if(!u)return '';
+  if(!/^[a-z][a-z0-9+.-]*:/i.test(u))u='https://'+u;
+  try{var x=new URL(u);if(x.protocol!=='http:'&&x.protocol!=='https:')return '';return x.href}catch(e){return ''}
+}
+function hostOf(u){try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return ''}}
+function notesText(e){var a=(e&&e.notes)||[];return a.filter(function(x){return x&&String(x).trim()}).join(' | ')}
+function dow(d){return d.toLocaleDateString('en-GB',{weekday:'short'})}
+function autosize(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight+2,280)+'px'}
 
 function render(){
   var t=today(),dl=diff(t,end),startsIn=diff(t,first);
   var daysLeft=startsIn>0?('Starts in '+startsIn+' d'):(dl>=0?dl+' days left':'Finished');
-  var b=blockFor(t),a90=avg90(),ws=weekStats(fmt(mondayOf(t)));
+  var b=blockFor(t),a90=avg90(),ws=weekStats(fmt(mondayOf(t))),ov=overall();
   var nm=null;
   for(var i=0;i<MILES.length;i++){var md=addDays(end,-MILES[i]);if(md>=t){nm={n:MILES[i],d:md};break}}
   var h='';
-  h+='<h1>Director search tracker</h1>';
+  h+='<div class="top"><h1>Director search tracker</h1><div class="tools"><button data-act="year">Year view</button><button data-act="theme" aria-label="Switch light or dark theme">'+(effTheme()==='dark'?'&#9728; Light mode':'&#9790; Dark mode')+'</button></div></div>';
   h+='<p class="goal">'+esc(S.goal)+' <button data-act="goal">Edit</button></p>';
   h+='<div class="status" id="status" role="status"></div>';
   h+='<div class="stats">';
+  h+='<div class="stat hero"><b>'+(ov?ov.total:'-')+'</b><span>'+(ov?'overall progress &middot; '+ov.rating+(ov.partial?' (early estimate)':''):'overall progress: log a day to start')+'</span></div>';
   h+='<div class="stat"><b>'+esc(daysLeft)+'</b><span>until '+pretty(end)+'</span></div>';
   h+='<div class="stat"><b>'+esc(b.name)+'</b><span>block, '+short(parse(b.from))+' to '+short(parse(b.to))+'</span></div>';
   h+='<div class="stat"><b>'+(nm?(nm.n===0?'Goal day':'Day '+nm.n):'Done')+'</b><span>'+(nm?'next milestone, '+pretty(nm.d)+' ('+diff(t,nm.d)+' d)':'all milestones passed')+'</span></div>';
@@ -277,15 +382,19 @@ function render(){
   h+='<div class="stat"><b>'+streak()+'</b><span>green day streak</span></div>';
   h+='</div><div class="grid">';
 
-  /* Today card */
-  var e=S.days[sel]||{},sd=parse(sel);
+  /* Log a day */
+  var e=S.days[sel]||{},sd=parse(sel),notes=(e.notes&&e.notes.length)?e.notes:[''];
   h+='<section class="card"><h2>Log a day</h2>';
   h+='<input type="date" id="sel" value="'+sel+'" min="'+START+'" max="'+END+'" aria-label="Date to log">';
   h+='<div class="seg" role="group" aria-label="Day status">';
   h+='<button class="g" data-act="st" data-v="g" aria-pressed="'+(e.s==='g')+'">&#10003; Done</button>';
   h+='<button class="r" data-act="st" data-v="r" aria-pressed="'+(e.s==='r')+'">&#10007; Missed</button>';
   h+='<button class="f" data-act="st" data-v="f" aria-pressed="'+(e.s==='f')+'">&ndash; Free day</button></div>';
-  h+='<input type="text" id="note" placeholder="What did you do? (optional)" value="'+esc(e.note||'')+'" aria-label="Note for the day">';
+  h+='<div id="notes">';
+  notes.forEach(function(n,i){
+    h+='<div class="noteRow"><textarea data-note="'+i+'" rows="2" placeholder="'+(i===0?'What did you do? Use as many note boxes as you need':'Another note')+'" aria-label="Note '+(i+1)+' for '+sel+'">'+esc(n)+'</textarea>'+(notes.length>1?'<button data-act="ndel" data-i="'+i+'" aria-label="Remove note '+(i+1)+'">&times;</button>':'')+'</div>';
+  });
+  h+='</div><button data-act="nadd">+ Add another note</button>';
   h+='<p class="mute" style="margin:8px 0 0">Green = at least one 15-minute search action. Red = none. One free day a week is fine. '+dow(sd)+' '+pretty(sd)+'.</p></section>';
 
   /* Week card */
@@ -302,6 +411,21 @@ function render(){
   h+=crow('p','Proof (post, talk, write-up)',w.p,'target 1 a month; '+w.recent+' in the last 4 weeks');
   h+=crow('r','Prep blocks',w.pr,'target '+w.t.r+' a week');
   h+='<p style="margin:10px 0 0"><span class="big">'+w.score+'</span> <span class="mute">/ 100 &middot; days '+Math.round(w.parts.days)+'/40, conversations '+Math.round(w.parts.conv)+'/25, asks '+Math.round(w.parts.asks)+'/15, prep '+Math.round(w.parts.prep)+'/10, proof '+w.parts.proof+'/10</span></p></section>';
+
+  /* Overall progress + how it is calculated */
+  h+='<section class="card full"><h2>Overall progress and how it is calculated</h2>';
+  if(ov){
+    h+='<p style="margin:0"><span class="big">'+ov.total+'</span> <span class="mute">/ 100 &middot; </span><b>'+ov.rating+'</b>'+(ov.partial?' <span class="mute">(early estimate from the current week only)</span>':'')+'</p>';
+    h+='<div class="verdict"><b>Today:</b> (1 &minus; '+Math.round(ov.pw*100)+'%) &times; effort '+ov.effort+' + '+Math.round(ov.pw*100)+'% &times; pipeline '+ov.pipe+' = <b>'+ov.total+'</b> <span class="mute">('+esc(ov.block)+' block)</span></div>';
+  }else{
+    h+='<p class="mute" style="margin:0">No score yet. Log a day or a weekly action and it appears here.</p>';
+  }
+  h+='<ul class="how">';
+  h+='<li><b>Effort</b>: the average of your weekly scores, from the first week you logged'+(ov?' ('+ov.weeks+' week'+(ov.weeks===1?'':'s')+' so far)':'')+'. A week is out of 100: green days 40 (six green days is full marks), conversations 25, referral asks 15, prep block 10, proof 10 (any proof in the last 4 weeks), each measured against that block&rsquo;s weekly targets.</li>';
+  h+='<li><b>Pipeline</b>: 0 = no live process, 60 = one live process, 80 = two or more, 100 = an offer in discussion. You set the two numbers in the Pipeline card below.</li>';
+  h+='<li><b>Pipeline weight</b>: how much the pipeline counts depends on the block &mdash; '+S.blocks.map(function(bl){return esc(bl.name)+' '+(+bl.p||0)+'%'}).join(', ')+' (editable in the targets table). Early months are judged on effort alone; later months on results too.</li>';
+  h+='<li><b>Rating</b>: 70 or more is Strong, 50 to 69 is Steady, below 50 needs a push. Weeks before your first log and the week in progress (once you have a finished week) are not counted.</li>';
+  h+='</ul></section>';
 
   /* Trend */
   h+='<section class="card full"><h2>Weekly score trend</h2>';
@@ -329,29 +453,92 @@ function render(){
   h+='<p class="mute" style="margin:8px 0 0">Preview of your own day-0 rule. Run it for real at day 100 (1 Aug 2027) and again at day 0.</p></section>';
 
   /* Targets */
-  h+='<section class="card"><h2>Weekly targets by block</h2><table><tr><th>Block</th><th>Conv.</th><th>Asks</th><th>Prep</th></tr>';
+  h+='<section class="card"><h2>Weekly targets by block</h2><table><tr><th>Block</th><th>Conv.</th><th>Asks</th><th>Prep</th><th>Pipeline %</th></tr>';
   S.blocks.forEach(function(bl,i){
     h+='<tr><td>'+esc(bl.name)+'<div class="mute">'+short(parse(bl.from))+' &ndash; '+short(parse(bl.to))+'</div></td>';
-    ['c','a','r'].forEach(function(k){h+='<td><input type="number" min="0" data-bt="'+i+'" data-k="'+k+'" value="'+bl[k]+'" aria-label="'+esc(bl.name)+' '+k+'"></td>'});
+    ['c','a','r','p'].forEach(function(k){h+='<td><input type="number" min="0" '+(k==='p'?'max="100" ':'')+'data-bt="'+i+'" data-k="'+k+'" value="'+(+bl[k]||0)+'" aria-label="'+esc(bl.name)+' '+(k==='p'?'pipeline weight percent':k)+'"></td>'});
     h+='</tr>';
   });
-  h+='</table><p class="mute" style="margin:8px 0 0">Score: days 40 (6 green days = full), conversations 25, asks 15, prep 10, proof 10 (any proof in the last 4 weeks).</p></section>';
+  h+='</table><p class="mute" style="margin:8px 0 0">Weekly score: days 40 (6 green days = full), conversations 25, asks 15, prep 10, proof 10. Pipeline % is how much the pipeline counts in the overall score.</p></section>';
+
+  /* Useful links */
+  var counts={All:S.links.length};CATS.forEach(function(c){counts[c]=0});
+  S.links.forEach(function(l){counts[CATS.indexOf(l.cat)>=0?l.cat:'Other']=(counts[CATS.indexOf(l.cat)>=0?l.cat:'Other']||0)+1});
+  h+='<section class="card full"><h2>Useful links</h2>';
+  h+='<div class="lform"><input type="text" id="ltopic" placeholder="Topic, e.g. Org design for new Directors" value="'+esc(ldraft.topic)+'" aria-label="Topic"><input type="text" id="lurl" placeholder="https://..." value="'+esc(ldraft.url)+'" aria-label="Link"><select id="lcat" aria-label="Category">'+CATS.map(function(c){return '<option'+(ldraft.cat===c?' selected':'')+'>'+c+'</option>'}).join('')+'</select><button data-act="ladd">'+(editId?'Save':'Add')+'</button>'+(editId?'<button data-act="lcancel">Cancel</button>':'')+'</div>';
+  if(lerr)h+='<p class="bad" style="margin:6px 0 0">'+esc(lerr)+'</p>';
+  h+='<div class="chips" role="group" aria-label="Filter links by category">';
+  ['All'].concat(CATS).forEach(function(c){h+='<button data-act="lfilter" data-v="'+c+'" aria-pressed="'+(linkFilter===c)+'">'+c+' ('+(counts[c]||0)+')</button>'});
+  h+='</div>';
+  var list=S.links.filter(function(l){return linkFilter==='All'||(CATS.indexOf(l.cat)>=0?l.cat:'Other')===linkFilter}).sort(function(a,b){return CATS.indexOf(a.cat)-CATS.indexOf(b.cat)});
+  if(!list.length)h+='<p class="mute" style="margin:0">'+(S.links.length?'Nothing in this category yet.':'Save leadership reads, technical papers and videos you want to come back to.')+'</p>';
+  list.forEach(function(l){
+    h+='<div class="litem"><span class="badge">'+esc(l.cat)+'</span><a href="'+esc(l.url)+'" target="_blank" rel="noopener noreferrer">'+esc(l.topic)+'</a><span class="mute">'+esc(hostOf(l.url))+'</span><span class="lact"><button data-act="ledit" data-id="'+esc(l.id)+'">Edit</button><button data-act="ldel" data-id="'+esc(l.id)+'" aria-label="Delete link '+esc(l.topic)+'">&times;</button></span></div>';
+  });
+  h+='</section>';
 
   /* Data */
   h+='<section class="card full"><h2>Your data</h2><div class="actions"><button data-act="export">Export JSON</button><button data-act="import">Import JSON</button><button data-act="reset">Reset all</button></div>';
   h+='<input type="file" id="file" accept="application/json,.json" hidden>';
-  h+='<p class="mute" style="margin:0">Everything you enter, day notes included, is saved to '+FILE+' when it is connected (see the bar at the top), and kept as a copy in this browser'+(storageOK?'':' (this browser blocked its own storage)')+'. Export makes a dated backup copy; Import loads one.</p></section>';
+  h+='<p class="mute" style="margin:0">Everything you enter, day notes and links included, is saved to '+FILE+' when it is connected (see the bar at the top), and kept as a copy in this browser'+(storageOK?'':' (this browser blocked its own storage)')+'. Export makes a dated backup copy; Import loads one.</p></section>';
   h+='</div>';
   document.getElementById('app').innerHTML=h;
+  Array.prototype.forEach.call(document.querySelectorAll('textarea[data-note]'),autosize);
   updateStatus();
 }
-function dow(d){return d.toLocaleDateString('en-GB',{weekday:'short'})}
+
+/* ---- year view pop-up ---- */
+function yearHTML(){
+  var t=today(),tk=fmt(t),c={g:0,r:0,f:0,none:0,up:0},y=first.getFullYear(),m=first.getMonth(),d,grid='';
+  grid+='<div class="yscroll"><div class="ygrid" role="group" aria-label="Every day of the year"><div></div>';
+  for(d=1;d<=31;d++)grid+='<div class="yh">'+d+'</div>';
+  while(new Date(y,m,1)<=end){
+    var ms=new Date(y,m,1),ref=ms<first?first:ms;
+    grid+='<div class="yl">'+ms.toLocaleDateString('en-GB',{month:'short',year:'numeric'})+'<small>'+esc(blockFor(ref).name)+'</small></div>';
+    for(d=1;d<=31;d++){
+      var dt=new Date(y,m,d);
+      if(dt.getMonth()!==m||dt<first||dt>end){grid+='<div class="yc empty"></div>';continue}
+      var k=fmt(dt),e=S.days[k]||{},st=(e.s==='g'||e.s==='r'||e.s==='f')?e.s:'',lf=diff(dt,end);
+      if(st)c[st]++;else if(dt<t)c.none++;else c.up++;
+      var nt=notesText(e);
+      var tip=pretty(dt)+' · '+(lf===0?'goal day':lf+' days left')+(st?' · '+STLAB[st]:'')+(nt?' · '+(nt.length>140?nt.slice(0,140)+'...':nt):'');
+      grid+='<button class="yc'+(st?' '+st:'')+(k===tk?' today':'')+(MILES.indexOf(lf)>=0?' ms':'')+(dt>t?' fut':'')+'" data-date="'+k+'" title="'+esc(tip)+'" aria-label="'+esc(tip)+'">'+lf+'</button>';
+    }
+    m++;if(m>11){m=0;y++}
+  }
+  grid+='</div></div>';
+  var sum='<p class="mute" style="margin:0 0 10px"><b>'+c.g+'</b> done &middot; <b>'+c.r+'</b> missed &middot; <b>'+c.f+'</b> free days &middot; <b>'+c.none+'</b> past days not logged &middot; <b>'+c.up+'</b> still to come</p>';
+  var leg='<div class="legend"><span><i class="sw" style="background:var(--g)"></i>Done</span><span><i class="sw" style="background:var(--r)"></i>Missed</span><span><i class="sw" style="background:var(--a)"></i>Free day</span><span>Number = days left. Thick border = milestone. Outlined = today. Click a day to log it.</span></div>';
+  return sum+grid+leg;
+}
+var yearDlg=document.getElementById('yearDlg');
+function openYear(){
+  document.getElementById('yearTitle').textContent=pretty(first)+' to '+pretty(end);
+  document.getElementById('yearBody').innerHTML=yearHTML();
+  if(yearDlg.showModal)yearDlg.showModal();else yearDlg.setAttribute('open','');
+}
+function closeYear(){if(yearDlg.close)yearDlg.close();else yearDlg.removeAttribute('open')}
+yearDlg.addEventListener('click',function(ev){
+  if(ev.target===yearDlg||ev.target.closest('[data-close]')){closeYear();return}
+  var b=ev.target.closest('[data-date]');
+  if(b){sel=b.getAttribute('data-date');wk=fmt(mondayOf(parse(sel)));closeYear();render();window.scrollTo(0,0)}
+});
 
 function download(name,text){
   var a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));
   a.download=name;document.body.appendChild(a);a.click();
   setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);
+}
+function newId(){return 'l'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function addLink(){
+  var tEl=document.getElementById('ltopic'),uEl=document.getElementById('lurl'),cEl=document.getElementById('lcat');
+  if(!tEl||!uEl||!cEl)return;
+  var topic=tEl.value.trim(),url=cleanUrl(uEl.value),cat=cEl.value;
+  if(!topic||!url){lerr='Enter a topic and a valid web link (starting with http or https).';ldraft={topic:tEl.value,url:uEl.value,cat:cat};render();return}
+  if(editId){S.links.forEach(function(l){if(l.id===editId){l.topic=topic;l.url=url;l.cat=cat}})}
+  else S.links.push({id:newId(),topic:topic,url:url,cat:cat,added:fmt(today())});
+  editId=null;lerr='';ldraft={topic:'',url:'',cat:cat};save();render();
 }
 
 var app=document.getElementById('app');
@@ -361,20 +548,43 @@ app.addEventListener('click',function(ev){
   if(act==='st'){
     var v=el.getAttribute('data-v'),e=S.days[sel]||{};
     e.s=(e.s===v)?'':v;S.days[sel]=e;save();render();
+  }else if(act==='nadd'){
+    var e2=S.days[sel]||{s:''},arr=(e2.notes&&e2.notes.length)?e2.notes.slice():[''];
+    arr.push('');e2.notes=arr;S.days[sel]=e2;save();render();
+    var tas=document.querySelectorAll('textarea[data-note]');if(tas.length)tas[tas.length-1].focus();
+  }else if(act==='ndel'){
+    var e3=S.days[sel]||{},arr3=(e3.notes||[]).slice();arr3.splice(+el.getAttribute('data-i'),1);
+    e3.notes=arr3;S.days[sel]=e3;save();render();
   }else if(act==='inc'){
     var k=el.getAttribute('data-k'),d=+el.getAttribute('data-d'),w=S.weeks[wk]||{c:0,a:0,p:0,r:0};
     w[k]=Math.max(0,(+w[k]||0)+d);S.weeks[wk]=w;save();render();
   }else if(act==='wk'){
     var n=addDays(parse(wk),7*(+el.getAttribute('data-d')));
     if(n>=firstMon&&n<=end){wk=fmt(n);render()}
+  }else if(act==='year'){openYear()
+  }else if(act==='theme'){
+    var nt=effTheme()==='dark'?'light':'dark';
+    document.documentElement.setAttribute('data-theme',nt);
+    try{localStorage.setItem(THEMEKEY,nt)}catch(e){}
+    render();
+  }else if(act==='ladd'){addLink()
+  }else if(act==='lcancel'){editId=null;lerr='';ldraft={topic:'',url:'',cat:ldraft.cat};render()
+  }else if(act==='lfilter'){linkFilter=el.getAttribute('data-v');render()
+  }else if(act==='ledit'){
+    var lid=el.getAttribute('data-id');
+    S.links.forEach(function(l){if(l.id===lid){editId=lid;lerr='';ldraft={topic:l.topic,url:l.url,cat:CATS.indexOf(l.cat)>=0?l.cat:'Other'}}});
+    render();var ti=document.getElementById('ltopic');if(ti)ti.focus();
+  }else if(act==='ldel'){
+    var did=el.getAttribute('data-id');
+    if(window.confirm('Remove this link?')){S.links=S.links.filter(function(l){return l.id!==did});if(editId===did){editId=null;ldraft={topic:'',url:'',cat:ldraft.cat}}save();render()}
   }else if(act==='goal'){
     var g=window.prompt('Goal one-liner',S.goal);
     if(g!==null&&g.trim()){S.goal=g.trim();save();render()}
   }else if(act==='export'){
-    download('director-tracker-'+fmt(today())+'.json',JSON.stringify(S,null,2));
+    download('director-tracker-'+fmt(today())+'.json',ser(2));
   }else if(act==='setkey'){
-    var k=window.prompt('Access key for your tracker (the TRACKER_KEY you set on the server)');
-    if(k&&k.trim()){store.key=k.trim();try{localStorage.setItem(KEYSTORE,store.key)}catch(e){}store.needKey=false;store.err='';initStorage()}
+    var kk=window.prompt('Access key for your tracker (the TRACKER_KEY you set on the server)');
+    if(kk&&kk.trim()){store.key=kk.trim();try{localStorage.setItem(KEYSTORE,store.key)}catch(e){}store.needKey=false;store.err='';initStorage()}
   }else if(act==='fcreate'){linkFile(true)
   }else if(act==='fopen'){linkFile(false)
   }else if(act==='freconnect'){reconnect()
@@ -386,15 +596,27 @@ app.addEventListener('click',function(ev){
   }
 });
 app.addEventListener('input',function(ev){
-  if(ev.target.id==='note'){var e=S.days[sel]||{s:''};e.note=ev.target.value;S.days[sel]=e;save()}
+  var el=ev.target;
+  if(el.hasAttribute&&el.hasAttribute('data-note')){
+    var i=+el.getAttribute('data-note'),e=S.days[sel]||{s:''},arr=Array.isArray(e.notes)?e.notes:[];
+    while(arr.length<=i)arr.push('');
+    arr[i]=el.value;e.notes=arr;S.days[sel]=e;save();autosize(el);
+  }else if(el.id==='ltopic'){ldraft.topic=el.value}
+  else if(el.id==='lurl'){ldraft.url=el.value}
+});
+app.addEventListener('keydown',function(ev){
+  if(ev.key==='Enter'&&(ev.target.id==='ltopic'||ev.target.id==='lurl')){ev.preventDefault();addLink()}
 });
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'&&store.pending)flush()});
 app.addEventListener('change',function(ev){
   var el=ev.target;
   if(el.id==='sel'){if(el.value&&el.value>=START&&el.value<=END){sel=el.value;wk=fmt(mondayOf(parse(sel)))}render()}
-  else if(el.id==='note'){var e=S.days[sel]||{s:''};e.note=el.value;S.days[sel]=e;save()}
+  else if(el.id==='lcat'){ldraft.cat=el.value}
   else if(el.id==='live'||el.id==='offers'){S.pipeline[el.id]=Math.max(0,parseInt(el.value,10)||0);save();render()}
-  else if(el.hasAttribute&&el.hasAttribute('data-bt')){S.blocks[+el.getAttribute('data-bt')][el.getAttribute('data-k')]=Math.max(0,parseInt(el.value,10)||0);save();render()}
+  else if(el.hasAttribute&&el.hasAttribute('data-bt')){
+    var kk=el.getAttribute('data-k'),val=Math.max(0,parseInt(el.value,10)||0);if(kk==='p')val=Math.min(100,val);
+    S.blocks[+el.getAttribute('data-bt')][kk]=val;save();render();
+  }
   else if(el.id==='file'&&el.files&&el.files[0]){
     var fr=new FileReader();
     fr.onload=function(){try{var o=JSON.parse(fr.result);if(!o||typeof o!=='object'||!o.days)throw new Error('not a tracker file');S=norm(o);save();render()}catch(err){window.alert('Could not import: '+err.message)}};
